@@ -1,0 +1,68 @@
+{
+  "name": "prompt-vault",
+  "productName": "Prompt Vault",
+  "version": "1.0.0",
+  "description": "A clean, Apple-style desktop app for Windows to save, organize and quickly copy your AI chatbot prompts.",
+  "main": "src/main/main.js",
+  "author": "Prompt Vault",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "icon": "electron scripts/make-icon.js",
+    "screenshot": "node scripts/screenshot.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.promptvault.app",
+    "productName": "Prompt Vault",
+    "copyright": "Copyright © 2026 Prompt Vault",
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "assets/tray.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Prompt Vault",
+      "artifactName": "Prompt-Vault-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Prompt-Vault-${version}-Portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1"
+  }
+}

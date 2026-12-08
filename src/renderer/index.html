@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prompt Vault</title>
+    <link rel="stylesheet" href="../../node_modules/@fontsource-variable/inter/index.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="titlebar drag">
+          <div class="traffic no-drag">
+            <button class="tl tl-close" data-win="close" title="Close" aria-label="Close"></button>
+            <button class="tl tl-min" data-win="minimize" title="Minimize" aria-label="Minimize"></button>
+            <button class="tl tl-max" data-win="maximize" title="Maximize" aria-label="Maximize"></button>
+          </div>
+        </div>
+        <nav id="sidebar-content" class="scroll" aria-label="Library"></nav>
+        <div class="sidebar-footer">
+          <button id="new-category-btn" class="footer-btn" title="New Category"></button>
+          <button id="settings-btn" class="icon-btn" title="Settings (Ctrl+,)" aria-label="Settings"></button>
+        </div>
+      </aside>
+
+      <section id="list-pane">
+        <div class="toolbar drag">
+          <label class="search no-drag">
+            <span class="search-icon"></span>
+            <input id="search" type="text" placeholder="Search" spellcheck="false" autocomplete="off" aria-label="Search prompts" />
+            <button id="search-clear" class="search-clear" title="Clear search" aria-label="Clear search" hidden></button>
+          </label>
+          <button id="sort-btn" class="icon-btn no-drag" title="Sort" aria-label="Sort"></button>
+          <button id="new-btn" class="icon-btn no-drag" title="New Prompt (Ctrl+N)" aria-label="New prompt"></button>
+        </div>
+        <div id="list-header"></div>
+        <div id="list" class="scroll" tabindex="0" role="listbox" aria-label="Prompts"></div>
+      </section>
+
+      <main id="detail"></main>
+    </div>
+    <div id="overlay-root"></div>
+
+    <script src="../shared/lib.js"></script>
+    <script src="icons.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
