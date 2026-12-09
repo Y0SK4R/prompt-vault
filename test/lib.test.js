@@ -251,3 +251,38 @@ test('isEmptyPrompt', () => {
   assert.equal(PV.isEmptyPrompt(PV.normalizePrompt({ title: ' ', content: '\n' })), true);
   assert.equal(PV.isEmptyPrompt(PV.normalizePrompt({ tags: ['x'] })), false);
 });
+
+test('toMarkdown puts the title as a heading above the prompt text', () => {
+  const p = PV.normalizePrompt({ title: '  Code   Reviewer ', content: '\r\n\r\nReview this:\r\n\r\n- bugs\r\n- style\r\n\r\n' });
+  assert.equal(PV.toMarkdown(p), '# Code Reviewer\n\nReview this:\n\n- bugs\n- style\n');
+});
+
+test('toMarkdown adds no heading when the text already has one, has none, or starts with front matter', () => {
+  const own = PV.normalizePrompt({ title: 'Skill', content: '## Writing skill\nBe brief.' });
+  assert.equal(PV.toMarkdown(own), '## Writing skill\nBe brief.\n');
+  const untitled = PV.normalizePrompt({ title: '', content: 'Summarize this text.\nUse bullets.' });
+  assert.equal(PV.toMarkdown(untitled), 'Summarize this text.\nUse bullets.\n');
+  const skill = PV.normalizePrompt({ title: 'My skill', content: '---\nname: my-skill\ndescription: Does things\n---\n\nSteps…' });
+  assert.equal(PV.toMarkdown(skill), '---\nname: my-skill\ndescription: Does things\n---\n\nSteps…\n');
+  const indented = PV.normalizePrompt({ title: '', content: '\n    code first' });
+  assert.equal(PV.toMarkdown(indented), '    code first\n');
+});
+
+test('toMarkdown can export filled-in text and handles a title with no text', () => {
+  const p = PV.normalizePrompt({ title: 'Email', content: 'Write to {{name}}.' });
+  assert.equal(PV.toMarkdown(p, PV.fillVariables(p.content, { name: 'Sam' })), '# Email\n\nWrite to Sam.\n');
+  assert.equal(PV.toMarkdown(PV.normalizePrompt({ title: 'Just a title' })), '# Just a title\n');
+});
+
+test('markdownFileName makes a safe Windows file name', () => {
+  const name = (title, content) => PV.markdownFileName(PV.normalizePrompt({ title, content: content || '' }));
+  assert.equal(name('Code Reviewer'), 'Code Reviewer.md');
+  assert.equal(name('What/is: this? <a|b> "x"*'), 'What is this a b x.md');
+  assert.equal(name('Ends with dots...'), 'Ends with dots.md');
+  assert.equal(name('', '\n## Heading line\nbody'), 'Heading line.md');
+  assert.equal(name('', ''), 'Prompt.md');
+  assert.equal(name('???'), 'Prompt.md');
+  assert.equal(name('con'), 'con prompt.md');
+  assert.equal(name('COM1'), 'COM1 prompt.md');
+  assert.equal(name('x'.repeat(200)).length, 83);
+});

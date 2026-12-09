@@ -360,6 +360,7 @@
       : `<button class="icon-btn${p.favorite ? ' on' : ''}" data-action="toggle-fav" title="${
           p.favorite ? 'Remove from Favorites' : 'Add to Favorites'
         }" aria-pressed="${p.favorite}">${p.favorite ? I.starFill : I.star}</button>
+         <button class="icon-btn" data-action="export-md" title="Export as Markdown (Ctrl+E)" aria-label="Export as Markdown">${I.exportDoc}</button>
          <button class="icon-btn" data-action="more" title="More" aria-label="More actions">${I.ellipsis}</button>
          <button class="btn btn-primary btn-pill" data-action="copy" title="Copy prompt (Ctrl+Enter)">${I.copy}Copy</button>`;
 
@@ -664,6 +665,33 @@
     }
   }
 
+  /** Saves the prompt as a .md file. Blanks are filled in first, like copying, unless raw. */
+  async function exportMarkdown(p, raw) {
+    if (!p || p.deletedAt) return;
+    if (!p.title.trim() && !p.content.trim()) {
+      hud('This prompt is empty', 'warn');
+      return;
+    }
+    let text = p.content;
+    const vars = PV.extractVariables(p.content);
+    if (vars.length && !raw) {
+      const values = await fillSheet(p, vars, 'export');
+      if (!values) return;
+      state.varValues.set(p.id, values);
+      text = PV.fillVariables(p.content, values);
+    }
+    let res;
+    try {
+      res = await api.exportMarkdown(PV.markdownFileName(p), PV.toMarkdown(p, text));
+    } catch (err) {
+      console.error(err);
+      res = { ok: false, error: err && err.message };
+    }
+    if (!res) return; // the save dialog was cancelled
+    if (res.ok) hud('Saved ' + res.name);
+    else await alertSheet('Couldn’t save the file', res.error || 'The Markdown file could not be written.');
+  }
+
   async function finishCopy(p, text) {
     try {
       await api.copy(text);
@@ -700,7 +728,8 @@
     t.style.height = Math.min(t.scrollHeight + 2, 160) + 'px';
   }
 
-  function fillSheet(p, vars) {
+  /** verb: 'copy' or 'export', which sets the confirm button. */
+  function fillSheet(p, vars, verb = 'copy') {
     const saved = state.varValues.get(p.id) || {};
     const html = `
       <h2>Fill in the blanks</h2>
@@ -718,7 +747,9 @@
       wide: true,
       actions: [
         { label: 'Cancel', value: null },
-        { label: 'Copy', value: 'copy', primary: true, icon: I.copy }
+        verb === 'export'
+          ? { label: 'Export', value: 'copy', primary: true, icon: I.exportDoc }
+          : { label: 'Copy', value: 'copy', primary: true, icon: I.copy }
       ],
       onMount(sheet, submit) {
         const fields = $$('textarea[data-var]', sheet);
@@ -920,6 +951,8 @@
     return [
       { label: 'Copy Prompt', icon: I.copy, hint: 'Ctrl+Enter', action: () => copyPrompt(p) },
       PV.extractVariables(p.content).length ? { label: 'Copy Without Filling Blanks', action: () => copyPrompt(p, true) } : null,
+      { label: 'Export as Markdown…', icon: I.exportDoc, hint: 'Ctrl+E', action: () => exportMarkdown(p) },
+      PV.extractVariables(p.content).length ? { label: 'Export Without Filling Blanks…', action: () => exportMarkdown(p, true) } : null,
       { sep: true },
       { label: p.favorite ? 'Remove from Favorites' : 'Add to Favorites', icon: p.favorite ? I.starFill : I.star, action: () => toggleFavorite(p) },
       { label: 'Move to Category…', icon: I.folder, action: (pos) => openMenu(categoryMenuItems(p), pos) },
@@ -1356,6 +1389,7 @@
     new: () => createPrompt(),
     'new-category': () => newCategory(null),
     copy: () => copyPrompt(selected()),
+    'export-md': () => exportMarkdown(selected()),
     'toggle-fav': () => toggleFavorite(selected()),
     'pick-category': (el) => {
       const p = selected();
@@ -1367,6 +1401,9 @@
       openMenu(
         [
           PV.extractVariables(p.content).length ? { label: 'Copy Without Filling Blanks', icon: I.copy, action: () => copyPrompt(p, true) } : null,
+          { label: 'Export as Markdown…', icon: I.exportDoc, hint: 'Ctrl+E', action: () => exportMarkdown(p) },
+          PV.extractVariables(p.content).length ? { label: 'Export Without Filling Blanks…', action: () => exportMarkdown(p, true) } : null,
+          { sep: true },
           { label: 'Duplicate', icon: I.duplicate, hint: 'Ctrl+D', action: () => duplicatePrompt(p) },
           { label: 'Move to Category…', icon: I.folder, action: () => openMenu(categoryMenuItems(p), $('[data-action="pick-category"]') || el) },
           { sep: true },
@@ -1592,6 +1629,7 @@
       else if (k === 'c' && e.shiftKey) copyPrompt(selected());
       else if (k === ',') openSettings();
       else if (k === 'd' && !e.shiftKey) duplicatePrompt(selected());
+      else if (k === 'e' && !e.shiftKey) exportMarkdown(selected());
       else if ((k === 'delete' || k === 'backspace') && !editable) trashPrompt(selected());
       else handled = false;
     } else if (!e.altKey) {
@@ -1642,6 +1680,10 @@
       applySettings: async () => ({ hotkeyOk: true }),
       exportFile: async () => false,
       importFile: async () => null,
+      exportMarkdown: async (name, text) => {
+        window.__lastExport = { name, text };
+        return { ok: true, name };
+      },
       openDataFolder: async () => {},
       window: { minimize() {}, toggleMaximize() {}, close() {} },
       on: () => () => {}

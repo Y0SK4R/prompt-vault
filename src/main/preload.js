@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('api', {
   applySettings: (settings) => ipcRenderer.invoke('settings:apply', settings),
   exportFile: (data) => ipcRenderer.invoke('data:export', data),
   importFile: () => ipcRenderer.invoke('data:import'),
+  exportMarkdown: (fileName, text) => ipcRenderer.invoke('prompt:export-md', fileName, text),
   openDataFolder: () => ipcRenderer.invoke('data:open-folder'),
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),

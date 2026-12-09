@@ -373,6 +373,42 @@
     return s.length > 140 ? s.slice(0, 140) + '…' : s;
   }
 
+  /* ---------- Markdown export ---------- */
+
+  const HEADING_RE = /^#{1,6}\s/;
+  const FRONT_MATTER_RE = /^---[ \t]*\n/;
+
+  /**
+   * The prompt as a Markdown document: "# Title", a blank line, then the prompt text.
+   * No heading is added when the prompt has no title (its first line already acts as one),
+   * when the text starts with its own heading, or when it starts with YAML front matter
+   * (as in a SKILL.md), which must stay on the first line.
+   */
+  function toMarkdown(p, text) {
+    const body = str(text === undefined ? p.content : text)
+      .replace(/\r\n?/g, '\n')
+      .replace(/^\s*\n/, '')
+      .replace(/\s+$/, '');
+    const title = str(p.title).trim().replace(/\s+/g, ' ');
+    if (!title || HEADING_RE.test(firstLine(body)) || FRONT_MATTER_RE.test(body)) return body + '\n';
+    return body ? `# ${title}\n\n${body}\n` : `# ${title}\n`;
+  }
+
+  const RESERVED_NAME_RE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
+
+  /** A file name that is safe on Windows, built from the prompt's title, ending in .md. */
+  function markdownFileName(p) {
+    let name = (str(p.title).trim() || firstLine(p.content).replace(/^#+\s*/, ''))
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (name.length > 80) name = name.slice(0, 80).trim();
+    name = name.replace(/[. ]+$/, '');
+    if (!name) name = 'Prompt';
+    if (RESERVED_NAME_RE.test(name)) name += ' prompt';
+    return name + '.md';
+  }
+
   function textStats(text) {
     const s = str(text);
     const words = (s.trim().match(/\S+/g) || []).length;
@@ -541,6 +577,8 @@
     removeTag,
     displayTitle,
     snippet,
+    toMarkdown,
+    markdownFileName,
     textStats,
     formatDate,
     mergeLibraries,

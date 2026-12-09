@@ -34,6 +34,7 @@ let win = null;
 let tray = null;
 let store = null;
 let quitting = false;
+let lastMarkdownDir = ''; // the folder of the last Markdown export, so the next one opens there
 let settings = { theme: 'system', hotkey: DEFAULT_HOTKEY, closeToTray: true, launchAtLogin: false };
 
 /** Translucent (acrylic) windows need Windows 11 22H2 (build 22621) or newer. */
@@ -302,6 +303,28 @@ function registerIpc() {
     if (canceled || !filePath) return false;
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
     return true;
+  });
+
+  // Saves one prompt as a Markdown file. The renderer builds the text; this only picks the place.
+  ipcMain.handle('prompt:export-md', async (_e, fileName, text) => {
+    if (typeof fileName !== 'string' || typeof text !== 'string') return { ok: false, error: 'Nothing to export.' };
+    const safeName = path.basename(fileName) || 'Prompt.md';
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: 'Export as Markdown',
+      defaultPath: path.join(lastMarkdownDir || app.getPath('documents'), safeName),
+      filters: [{ name: 'Markdown', extensions: ['md'] }]
+    });
+    if (canceled || !filePath) return null;
+    // A title like "v1.2 notes" looks like it has an extension, so only these count as one.
+    const ext = path.extname(filePath).toLowerCase();
+    const target = ext === '.md' || ext === '.markdown' || ext === '.txt' ? filePath : filePath + '.md';
+    try {
+      fs.writeFileSync(target, text, 'utf8');
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+    lastMarkdownDir = path.dirname(target);
+    return { ok: true, name: path.basename(target) };
   });
 
   ipcMain.handle('data:import', async () => {

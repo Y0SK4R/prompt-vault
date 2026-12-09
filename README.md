@@ -21,6 +21,7 @@
 - **Categories and tags.** Color-coded categories in the sidebar, plus as many `#tags` as you like. Drag a prompt onto a category to file it.
 - **Fill-in-the-blank prompts.** Write `{{topic}}` or `{{tone}}` anywhere in a prompt. When you copy it, Prompt Vault asks you to fill in each blank and shows a live preview.
 - **Copy in one click.** Click **Copy** or press `Ctrl+Enter`. Prompts you use show up in **Recently Used**, with a use counter.
+- **Export as Markdown.** Click the document button next to the star (or press `Ctrl+E`) to save a prompt as a `.md` file, ready to attach to a chat or add to a project or skill. The title becomes a `# heading`, blanks are filled in first, and files that start with front matter (like a `SKILL.md`) are saved exactly as written.
 - **Opens from anywhere.** Press `Ctrl+Shift+Space` in any app to bring Prompt Vault up with the search box ready. Type, press `Enter`, and the prompt is on your clipboard.
 - **Fast search.** Every word has to match. Title matches rank first. Type `#tag` to search tags only.
 - **Favorites, Recently Used and Recently Deleted.** Deleted prompts stay in Recently Deleted for 30 days, so nothing is lost by accident.
@@ -49,6 +50,7 @@ Requires Windows 10 or 11 (64-bit). The frosted-glass sidebar needs Windows 11 2
 | `↑` `↓` | Move through the list (works while searching too) |
 | `Enter` | Copy the selected prompt (from the search box or the list) |
 | `Ctrl+Enter` or `Ctrl+Shift+C` | Copy the selected prompt from anywhere |
+| `Ctrl+E` | Export the selected prompt as a Markdown (`.md`) file |
 | `Ctrl+D` | Duplicate |
 | `Delete` | Move to Recently Deleted |
 | `Ctrl+,` | Settings |
